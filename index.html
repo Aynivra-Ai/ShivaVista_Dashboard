@@ -407,6 +407,7 @@
           <span class="text-sm font-bold flex items-center gap-2 text-brandGold"><span data-ic="volume" class="w-4 h-4 block"></span> HD Audio Recording</span>
           <span class="text-xs font-semibold text-white/60" id="dDuration">—</span>
         </div>
+        <div id="dRecTabs" class="hidden flex-wrap gap-1.5 mb-3"></div>
         <div class="wf mb-4" id="dWave"></div>
         <div class="flex items-center justify-between">
           <button id="dPlayBtn" onclick="togglePlay()" class="bg-brand hover:bg-brandHover text-white text-sm font-bold px-5 py-2.5 rounded-xl flex items-center gap-2 transition active:scale-95">
@@ -493,7 +494,7 @@
        This list mirrors your "Test_call_automation" sheet tab. */
     const TEST_NUMBERS = [
       "9819870028","8828740809","9619110690","9967535061","9870944242",
-      "8830155702","9222144863","9167044694","9167213904",
+      "8830155702","9224452231","9222144863","9167044694","9167213904",
       "9028328642","9820009726","7798390479","1409800193","1409800246",
       "1409809752","9920757101","8591260093","9820267071"
     ];
@@ -605,10 +606,14 @@
       return req.then(r=>r.json()).then(r=>{ if(r && r.error==='unauthorized') throw new Error('unauthorized'); return r; });
     }
     /* ---------- call streams: enquiry (incoming) · stl = Speed to Dial (outgoing) · nsfp = No-show follow-up ---------- */
-    const STREAMS={enquiry:{label:'Enquiry',short:'ENQ',cnt:'enquiryCount',ms:'enquiryMs',sum:'enqSummary',cls:'bg-emerald-100 text-emerald-700'},
-                   stl:{label:'Speed to Dial',short:'STD',cnt:'stlCount',ms:'stlMs',sum:'stlSummary',cls:'bg-rose-100 text-brand'},
-                   nsfp:{label:'No-show follow-up',short:'NSFP',cnt:'nsfpCount',ms:'nsfpMs',sum:'nsfSummary',cls:'bg-sky-100 text-sky-700'}};
+    const STREAMS={enquiry:{label:'Enquiry',short:'ENQ',cnt:'enquiryCount',ms:'enquiryMs',sum:'enqSummary',tr:'enqTranscript',cls:'bg-emerald-100 text-emerald-700'},
+                   stl:{label:'Speed to Dial',short:'STD',cnt:'stlCount',ms:'stlMs',sum:'stlSummary',tr:'stlTranscript',cls:'bg-rose-100 text-brand'},
+                   nsfp:{label:'No-show follow-up',short:'NSFP',cnt:'nsfpCount',ms:'nsfpMs',sum:'nsfSummary',tr:'nsfTranscript',cls:'bg-sky-100 text-sky-700'}};
     function inStream(l,k){ return (+l[STREAMS[k].cnt]||0)>0; }
+    /* recordings: one per stream when available (backend sends recStreams) */
+    function recStreamsOf(l){ return Object.keys(STREAMS).filter(k=>l.recStreams&&l.recStreams[k]); }
+    function hasRec(l){ return !!(l.recordingUrl || recStreamsOf(l).length); }
+    let drawerRecStream='';
     function streamMs(l,k){ return (k&&STREAMS[k]) ? (+l[STREAMS[k].ms]||0) : (+l.callMs||0); }
     function summaryFor(l){ const k=STREAMS[activeDir]; return (k && l[k.sum]) ? l[k.sum] : (l.summary||''); }
     function showConfigBanner(){ const b=document.getElementById('cfgBanner'); if(b) b.classList.remove('hidden'); }
@@ -839,7 +844,7 @@
         const summaryCell=sumTxt
           ? '<div class="cursor-pointer group" onclick="openDrawer(\''+l._key+'\')"><p class="text-slate-600 line-clamp-2 group-hover:text-brand">'+esc(sumTxt)+'</p><span class="text-[10px] text-brand font-semibold">Open ▸</span></div>'
           : '<span class="text-slate-300">—</span>';
-        const rec=l.recordingUrl
+        const rec=hasRec(l)
           ? '<button onclick="openDrawer(\''+l._key+'\')" class="inline-flex items-center gap-1 bg-rose-50 text-brand hover:bg-rose-100 font-bold text-[11px] px-2.5 py-1 rounded-lg transition">'+ic('play','w-2.5 h-2.5')+' Play</button>'
           : '<span class="text-slate-300 text-[11px]">None</span>';
         return '<tr class="hover:bg-slate-50/80 align-top">'+
@@ -961,7 +966,10 @@
       paintCallbackStatus(l.callbackStatus || (l.needsCallback?'Pending':''));
       setTxt('dCbWhen', l.callbackOwner?('Owner: '+l.callbackOwner+(l.callbackAt?(' · '+l.callbackAt):'')):'No callback requested');
       const a=document.getElementById('aud');
-      if(l.recordingUrl){ document.getElementById('dAudioCard').classList.remove('hidden'); document.getElementById('dNoAudio').classList.add('hidden'); a.pause(); a.removeAttribute('src'); a.load(); a._lead=null; setTxt('dDuration','—'); resetPlayer(); }
+      const avail=recStreamsOf(l);
+      drawerRecStream = avail.indexOf(activeDir)>=0 ? activeDir : (avail.slice().sort((x,y)=>streamMs(l,y)-streamMs(l,x))[0]||'');
+      renderRecTabs(l);
+      if(hasRec(l)){ document.getElementById('dAudioCard').classList.remove('hidden'); document.getElementById('dNoAudio').classList.add('hidden'); a.pause(); a.removeAttribute('src'); a.load(); a._lead=null; setTxt('dDuration','—'); resetPlayer(); }
       else { document.getElementById('dAudioCard').classList.add('hidden'); document.getElementById('dNoAudio').classList.remove('hidden'); a.pause(); a.removeAttribute('src'); }
       renderTranscript(l);
       document.getElementById('drawer').classList.add('open');
@@ -975,7 +983,7 @@
       if(s.indexOf('neg')>=0) return 'bg-rose-50 text-rose-700 border border-rose-200';
       return 'bg-slate-100 text-slate-600 border border-slate-200'; }
     function renderTranscript(l){
-      const box=document.getElementById('dTranscript'); let t=l.transcript;
+      const box=document.getElementById('dTranscript'); const S=STREAMS[drawerRecStream]; let t=(S && l[S.tr]) ? l[S.tr] : l.transcript;
       if(typeof t==='string' && t.trim()){ box.innerHTML='<pre class="text-xs text-slate-600 whitespace-pre-wrap font-sans">'+esc(t)+'</pre>'; return; }
       if(Array.isArray(t) && t.length){
         box.innerHTML=t.map(turn=>{ const ai=/^(ai|agent|bot|assistant|shivani)/i.test(String(turn.role||turn.name||''));
@@ -1063,29 +1071,45 @@
        The backend fetches the recording with the key and hands back something playable. */
     const REC_CACHE={};
     function b64ToBlobUrl(b64,mime){ const bin=atob(b64), u=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i); return URL.createObjectURL(new Blob([u],{type:mime||'audio/mpeg'})); }
-    function loadRecording(key){
-      const l=KEYMAP[key]; if(!l||!l.recordingUrl) return Promise.reject(new Error('No recording'));
+    function renderRecTabs(l){
+      const box=document.getElementById('dRecTabs'), avail=recStreamsOf(l);
+      if(avail.length<2){ box.classList.add('hidden'); box.classList.remove('flex');
+        box.innerHTML=''; if(avail.length===1){ box.classList.remove('hidden'); box.classList.add('flex'); box.innerHTML='<span class="text-[10px] font-bold px-2 py-1 rounded-md bg-white/10 text-white/80">'+STREAMS[avail[0]].label+' call</span>'; }
+        return; }
+      box.classList.remove('hidden'); box.classList.add('flex');
+      box.innerHTML='<span class="text-[10px] font-semibold text-white/50 self-center mr-1">Call:</span>'+avail.map(k=>
+        '<button onclick="selectRecStream(\''+k+'\')" class="text-[10px] font-bold px-2 py-1 rounded-md transition '+(k===drawerRecStream?'bg-brandGold text-headerDark':'bg-white/10 text-white/80 hover:bg-white/20')+'">'+STREAMS[k].label+'</button>').join('');
+    }
+    function selectRecStream(k){
+      const l=KEYMAP[drawerKey]; if(!l || k===drawerRecStream) return;
+      const a=document.getElementById('aud'); a.pause(); a.removeAttribute('src'); a.load(); a._lead=null;
+      drawerRecStream=k; setTxt('dDuration','—'); resetPlayer(); renderRecTabs(l); renderTranscript(l);
+    }
+    function loadRecording(key, stream){
+      const l=KEYMAP[key]; if(!l||!hasRec(l)) return Promise.reject(new Error('No recording'));
       if(!API_URL) return Promise.resolve(l.recordingUrl);                 // sample mode
-      if(REC_CACHE[key]) return Promise.resolve(REC_CACHE[key]);
-      return apiGet({action:'recording',leadId:l._key}).then(r=>{
+      const ck=key+'|'+(stream||'');
+      if(REC_CACHE[ck]) return Promise.resolve(REC_CACHE[ck]);
+      return apiGet({action:'recording',leadId:l._key,stream:stream||'',phone:l.phone||''}).then(r=>{
         if(!r||!r.ok) throw new Error((r&&r.error)||'Recording unavailable');
-        if(r.b64){ REC_CACHE[key]=b64ToBlobUrl(r.b64,r.mime); return REC_CACHE[key]; }
+        if(r.b64){ REC_CACHE[ck]=b64ToBlobUrl(r.b64,r.mime); return REC_CACHE[ck]; }
         if(r.url) return r.url;                                          // short-lived signed link: never cached
         throw new Error('Recording unavailable');
       });
     }
     function togglePlay(){
       const a=document.getElementById('aud'), key=drawerKey; if(!key) return;
+      const stream=drawerRecStream, tag=key+'|'+stream;
       const icon=document.getElementById('dPlayIcon');
-      if(a._lead===key && a.getAttribute('src')){
+      if(a._lead===tag && a.getAttribute('src')){
         if(a.paused){ a.play(); setTxt('dPlayLbl','Pause'); icon.innerHTML=ic('pause','w-4 h-4'); }
         else { a.pause(); setTxt('dPlayLbl','Play Audio'); icon.innerHTML=ic('play','w-4 h-4'); }
         return;
       }
       setTxt('dPlayLbl','Loading…'); document.getElementById('dPlayBtn').disabled=true;
-      loadRecording(key).then(src=>{
-        if(drawerKey!==key) return;                                     // drawer switched while loading
-        a.src=src; a._lead=key; a.load();
+      loadRecording(key, stream).then(src=>{
+        if(drawerKey!==key || drawerRecStream!==stream) return;         // switched lead/call while loading
+        a.src=src; a._lead=tag; a.load();
         return a.play().then(()=>{ setTxt('dPlayLbl','Pause'); icon.innerHTML=ic('pause','w-4 h-4'); });
       }).catch(err=>{
         setTxt('dPlayLbl','Play Audio'); icon.innerHTML=ic('play','w-4 h-4');
