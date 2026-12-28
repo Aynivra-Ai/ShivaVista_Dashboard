@@ -31,6 +31,9 @@
     .seg.active{background:#fff !important;box-shadow:0 1px 3px rgba(46,17,22,.18)}
     .rpill{transition:all .12s}
     .rpill.active{background:#8E2A3A !important;color:#fff !important;border-color:#8E2A3A !important}
+    .chip{transition:all .12s;font-size:11px;font-weight:700;padding:5px 11px;border-radius:9px;border:1px solid #e2e8f0;background:#fff;color:#64748b;white-space:nowrap}
+    .chip:hover{background:#f8fafc;color:#334155}
+    .chip.active{background:#8E2A3A;color:#fff;border-color:#8E2A3A}
     .kpi{cursor:pointer;transition:transform .08s,box-shadow .12s,border-color .12s}
     .kpi:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(46,17,22,.08)}
     .kpi.active{border-color:#8E2A3A!important;box-shadow:0 0 0 2px #8E2A3A22}
@@ -90,26 +93,26 @@
         <strong id="liveCount" class="text-sm font-extrabold text-white">0</strong>
       </div>
 
-      <!-- direction -->
+      <!-- call streams -->
       <div>
-        <p class="text-[10px] font-bold tracking-wider text-rose-100/60 uppercase mb-2">Telephony Direction</p>
+        <p class="text-[10px] font-bold tracking-wider text-rose-100/60 uppercase mb-2">Call stream</p>
         <div class="flex flex-col gap-1.5">
           <button data-dir="all" onclick="setDir('all')" class="seg active w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-xs font-bold text-slate-700">
-            <span class="flex items-center gap-2"><span data-ic="layers" class="w-3.5 h-3.5 block"></span> All</span>
+            <span class="flex items-center gap-2"><span data-ic="layers" class="w-3.5 h-3.5 block "></span> All</span>
             <span id="cAll" class="text-[10px] font-extrabold bg-slate-200 text-slate-700 px-1.5 py-0.5 rounded">0</span>
           </button>
-          <button data-dir="inbound" onclick="setDir('inbound')" class="seg w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-xs font-bold text-white/80 bg-white/5 hover:bg-white/10">
-            <span class="flex items-center gap-2"><span data-ic="arrow-down-left" class="w-3.5 h-3.5 block text-emerald-300"></span> Incoming</span>
-            <span id="cIn" class="text-[10px] font-extrabold bg-white/20 px-1.5 py-0.5 rounded">0</span>
+          <button data-dir="enquiry" onclick="setDir('enquiry')" class="seg w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-xs font-bold text-white/80 bg-white/5 hover:bg-white/10">
+            <span class="flex items-center gap-2"><span data-ic="arrow-down-left" class="w-3.5 h-3.5 block text-emerald-300"></span> Enquiry <span class="text-[9px] font-semibold opacity-60">incoming</span></span>
+            <span id="cEnq" class="text-[10px] font-extrabold bg-white/20 px-1.5 py-0.5 rounded">0</span>
           </button>
-          <button data-dir="outbound" onclick="setDir('outbound')" class="seg w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-xs font-bold text-white/80 bg-white/5 hover:bg-white/10">
-            <span class="flex items-center gap-2"><span data-ic="arrow-up-right" class="w-3.5 h-3.5 block text-brandGold"></span> Outgoing</span>
-            <span id="cOut" class="text-[10px] font-extrabold bg-white/20 px-1.5 py-0.5 rounded">0</span>
+          <button data-dir="stl" onclick="setDir('stl')" class="seg w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-xs font-bold text-white/80 bg-white/5 hover:bg-white/10">
+            <span class="flex items-center gap-2"><span data-ic="arrow-up-right" class="w-3.5 h-3.5 block text-brandGold"></span> Speed to Dial <span class="text-[9px] font-semibold opacity-60">outgoing</span></span>
+            <span id="cStl" class="text-[10px] font-extrabold bg-white/20 px-1.5 py-0.5 rounded">0</span>
           </button>
-        </div>
-        <div id="dirHint" class="hidden mt-2 text-[10px] text-brandGold/90 font-semibold flex items-start gap-1.5 leading-snug">
-          <span data-ic="info" class="w-3.5 h-3.5 block shrink-0 mt-px"></span>
-          <span>No direction data in the feed yet — return <code class="bg-black/30 px-1 rounded">inboundLeads</code>/<code class="bg-black/30 px-1 rounded">outboundLeads</code> (or a <code class="bg-black/30 px-1 rounded">direction</code> field).</span>
+          <button data-dir="nsfp" onclick="setDir('nsfp')" class="seg w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-xs font-bold text-white/80 bg-white/5 hover:bg-white/10">
+            <span class="flex items-center gap-2"><span data-ic="user-check" class="w-3.5 h-3.5 block text-sky-300"></span> No-show follow-up</span>
+            <span id="cNsf" class="text-[10px] font-extrabold bg-white/20 px-1.5 py-0.5 rounded">0</span>
+          </button>
         </div>
       </div>
 
@@ -119,8 +122,15 @@
         <div class="grid grid-cols-2 gap-1.5">
           <button data-range="1" onclick="setRange('1')" class="rpill px-2.5 py-2 rounded-lg text-[11px] font-bold text-white/70 border border-transparent bg-white/5 hover:bg-white/10">Today</button>
           <button data-range="7" onclick="setRange('7')" class="rpill px-2.5 py-2 rounded-lg text-[11px] font-bold text-white/70 border border-transparent bg-white/5 hover:bg-white/10">7 days</button>
-          <button data-range="30" onclick="setRange('30')" class="rpill px-2.5 py-2 rounded-lg text-[11px] font-bold text-white/70 border border-transparent bg-white/5 hover:bg-white/10">1 month</button>
+          <button data-range="custom" onclick="setRange('custom')" class="rpill px-2.5 py-2 rounded-lg text-[11px] font-bold text-white/70 border border-transparent bg-white/5 hover:bg-white/10">Date range</button>
           <button data-range="all" onclick="setRange('all')" class="rpill active px-2.5 py-2 rounded-lg text-[11px] font-bold border border-transparent">All</button>
+        </div>
+        <!-- custom date-to-date (shown only when "Date range" is active; any span, incl. a full year) -->
+        <div id="customRange" class="hidden mt-2 space-y-1.5 bg-white/5 border border-white/10 rounded-lg p-2.5">
+          <label class="block text-[10px] font-bold text-rose-100/60 uppercase">From</label>
+          <input type="date" id="dStart" onchange="setRange('custom')" class="w-full text-[11px] bg-white/90 text-slate-800 rounded-md px-2 py-1.5 outline-none">
+          <label class="block text-[10px] font-bold text-rose-100/60 uppercase">To</label>
+          <input type="date" id="dEnd" onchange="setRange('custom')" class="w-full text-[11px] bg-white/90 text-slate-800 rounded-md px-2 py-1.5 outline-none">
         </div>
       </div>
 
@@ -174,10 +184,10 @@
 
     <main class="max-w-[1400px] mx-auto px-4 sm:px-6 py-6 w-full space-y-6 flex-grow">
 
-      <!-- config banner (shown only when API_URL is not set) -->
+      <!-- config banner (shown only when opened outside Apps Script) -->
       <div id="cfgBanner" class="hidden bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold px-4 py-3 rounded-xl flex items-center gap-2">
         <span data-ic="info" class="w-4 h-4 block shrink-0"></span>
-        <span>Showing sample data. Set <code class="bg-amber-100 px-1 rounded">API_URL</code> (top of the script) to your Apps Script Web App <code class="bg-amber-100 px-1 rounded">/exec</code> URL to go live.</span>
+        <span>Showing sample data. This page goes live when it is opened from its Apps Script Web App URL.</span>
       </div>
 
       <!-- filters -->
@@ -215,17 +225,18 @@
       <section class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
         <div class="kpi bg-white rounded-2xl p-5 border-2 border-brand shadow-sm" data-kpi="all" onclick="kpiClick('all')">
           <div class="flex items-center justify-between">
-            <div class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Total Calls</div>
+            <div class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Total Leads</div>
             <div class="w-8 h-8 rounded-lg bg-rose-50 text-brand flex items-center justify-center"><span data-ic="headset" class="w-4 h-4 block"></span></div>
           </div>
           <div class="text-3xl font-extrabold text-slate-900 my-1" id="kpiTotal">0</div>
-          <div class="flex items-center gap-2 text-[11px] font-bold">
-            <span class="text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded flex items-center gap-1"><span data-ic="arrow-down-left" class="w-3 h-3 block"></span><span id="kpiIn">0</span> In</span>
-            <span class="text-brand bg-rose-50 px-1.5 py-0.5 rounded flex items-center gap-1"><span data-ic="arrow-up-right" class="w-3 h-3 block"></span><span id="kpiOut">0</span> Out</span>
+          <div class="flex flex-wrap items-center gap-1.5 text-[10px] font-bold">
+            <span class="text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded"><span id="kpiEnq">0</span> Enq</span>
+            <span class="text-brand bg-rose-50 px-1.5 py-0.5 rounded"><span id="kpiStl">0</span> STD</span>
+            <span class="text-sky-700 bg-sky-50 px-1.5 py-0.5 rounded"><span id="kpiNsf">0</span> NSFP</span>
           </div>
         </div>
 
-        <div class="kpi bg-white rounded-2xl p-5 border border-slate-200 shadow-sm" data-kpi="visits" onclick="kpiClick('visits')">
+        <div class="kpi bg-white rounded-2xl p-5 border border-slate-200 shadow-sm" data-kpi="bookvisit" onclick="kpiClick('bookvisit')">
           <div class="flex items-center justify-between">
             <div class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Visits Booked</div>
             <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center"><span data-ic="user-check" class="w-4 h-4 block"></span></div>
@@ -243,7 +254,7 @@
           <div class="text-[11px] text-slate-500 font-medium">Click to view</div>
         </div>
 
-        <div class="kpi bg-white rounded-2xl p-5 border border-slate-200 shadow-sm" data-kpi="callbacks" onclick="kpiClick('callbacks')">
+        <div class="kpi bg-white rounded-2xl p-5 border border-slate-200 shadow-sm" data-kpi="callback" onclick="kpiClick('callback')">
           <div class="flex items-center justify-between">
             <div class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Exec Callbacks</div>
             <div class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center"><span data-ic="phone" class="w-4 h-4 block"></span></div>
@@ -268,11 +279,12 @@
           <div class="flex items-center justify-between mb-4 flex-wrap gap-2">
             <div>
               <h3 class="text-sm font-bold text-slate-900">Hourly Call Volume vs On-Site Arrivals</h3>
-              <p class="text-[11px] text-slate-400">Inbound, outbound &amp; booked visits by hour</p>
+              <p class="text-[11px] text-slate-400">Enquiry, Speed to Dial, No-show follow-up &amp; booked visits by hour</p>
             </div>
             <div class="flex items-center gap-3 text-[11px] font-semibold">
-              <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-500"></span>Inbound</span>
-              <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-brand"></span>Outbound</span>
+              <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-500"></span>Enquiry</span>
+              <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-brand"></span>Speed to Dial</span>
+              <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-sky-500"></span>NSFP</span>
               <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-brandGold"></span>Visits</span>
             </div>
           </div>
@@ -281,21 +293,28 @@
 
         <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
           <h3 class="text-sm font-bold text-slate-900">Channel &amp; Lead Split</h3>
-          <p class="text-[11px] text-slate-400 mb-4">Conversion by direction</p>
+          <p class="text-[11px] text-slate-400 mb-4">Visit-booked rate by call stream</p>
           <div class="space-y-4">
             <div>
               <div class="flex items-center justify-between text-[11px] font-bold mb-1">
-                <span class="text-emerald-700 flex items-center gap-1"><span data-ic="arrow-down-left" class="w-3 h-3 block"></span> Inbound Conversion</span>
-                <span id="convInLbl" class="text-slate-900">0%</span>
+                <span class="text-emerald-700 flex items-center gap-1"><span data-ic="arrow-down-left" class="w-3 h-3 block"></span> Enquiry</span>
+                <span id="convEnqLbl" class="text-slate-900">0%</span>
               </div>
-              <div class="h-2.5 bg-slate-100 rounded-full overflow-hidden"><div id="convInBar" class="h-full bg-emerald-500 rounded-full" style="width:0%"></div></div>
+              <div class="h-2.5 bg-slate-100 rounded-full overflow-hidden"><div id="convEnqBar" class="h-full bg-emerald-500 rounded-full" style="width:0%"></div></div>
             </div>
             <div>
               <div class="flex items-center justify-between text-[11px] font-bold mb-1">
-                <span class="text-brand flex items-center gap-1"><span data-ic="arrow-up-right" class="w-3 h-3 block"></span> Outbound Conversion</span>
-                <span id="convOutLbl" class="text-slate-900">0%</span>
+                <span class="text-brand flex items-center gap-1"><span data-ic="arrow-up-right" class="w-3 h-3 block"></span> Speed to Dial</span>
+                <span id="convStlLbl" class="text-slate-900">0%</span>
               </div>
-              <div class="h-2.5 bg-slate-100 rounded-full overflow-hidden"><div id="convOutBar" class="h-full bg-brand rounded-full" style="width:0%"></div></div>
+              <div class="h-2.5 bg-slate-100 rounded-full overflow-hidden"><div id="convStlBar" class="h-full bg-brand rounded-full" style="width:0%"></div></div>
+            </div>
+            <div>
+              <div class="flex items-center justify-between text-[11px] font-bold mb-1">
+                <span class="text-sky-700 flex items-center gap-1"><span data-ic="user-check" class="w-3 h-3 block"></span> No-show follow-up</span>
+                <span id="convNsfLbl" class="text-slate-900">0%</span>
+              </div>
+              <div class="h-2.5 bg-slate-100 rounded-full overflow-hidden"><div id="convNsfBar" class="h-full bg-sky-500 rounded-full" style="width:0%"></div></div>
             </div>
           </div>
           <div class="mt-5 pt-4 border-t border-slate-100">
@@ -314,24 +333,31 @@
         <div class="bg-headerDark px-6 py-4 text-white flex flex-wrap items-center justify-between gap-3">
           <div>
             <h3 class="text-sm font-bold tracking-wide">Call Log &amp; Customer Queries</h3>
-            <p class="text-xs text-rose-100/60">Direction, caller, lead score, visits, callbacks, pickup &amp; summary</p>
+            <p class="text-xs text-rose-100/60">Streams, caller, lead score, visits, callbacks, pickup &amp; summary</p>
           </div>
           <div id="drillChip" class="hidden items-center gap-2 bg-white/10 border border-white/20 text-white text-xs px-3 py-1.5 rounded-full">
             <span>Showing: <strong id="drillLabel">All</strong></span>
             <button onclick="kpiClick('all')" class="hover:text-brandGold"><span data-ic="xmark" class="w-3.5 h-3.5 block"></span></button>
           </div>
         </div>
+        <!-- quick table filters -->
+        <div class="bg-white border-b border-slate-200 px-4 sm:px-6 py-2.5 flex flex-wrap items-center gap-1.5">
+          <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mr-1">Filter</span>
+          <button data-chip="all" onclick="kpiClick('all')" class="chip active">All</button>
+          <button data-chip="bookvisit" onclick="kpiClick('bookvisit')" class="chip">Book visit</button>
+          <button data-chip="callback" onclick="kpiClick('callback')" class="chip">Exec callback</button>
+        </div>
         <div class="overflow-x-auto">
-          <table class="w-full min-w-[1100px] table-fixed text-left border-collapse text-xs">
+          <table class="w-full min-w-[1240px] table-fixed text-left border-collapse text-xs">
             <colgroup>
-              <col style="width:5%"><col style="width:15%"><col style="width:7%"><col style="width:12%"><col style="width:10%">
-              <col style="width:11%"><col style="width:11%"><col style="width:19%"><col style="width:10%">
+              <col style="width:5%"><col style="width:13%"><col style="width:7%"><col style="width:11%"><col style="width:9%">
+              <col style="width:10%"><col style="width:9%"><col style="width:15%"><col style="width:14%"><col style="width:7%">
             </colgroup>
             <thead>
               <tr class="bg-slate-50 text-slate-500 font-bold border-b border-slate-200 uppercase tracking-wider text-[10px]">
-                <th class="py-3 px-3">Dir</th><th class="py-3 px-3">Caller</th><th class="py-3 px-3">Score</th>
+                <th class="py-3 px-3">Stream</th><th class="py-3 px-3">Caller</th><th class="py-3 px-3">Score</th>
                 <th class="py-3 px-3">Purpose &amp; visitors</th><th class="py-3 px-3">Site visit</th><th class="py-3 px-3">Callback</th>
-                <th class="py-3 px-3">Origin / Pickup</th><th class="py-3 px-3">Summary</th><th class="py-3 px-3 text-center">Recording</th>
+                <th class="py-3 px-3">Origin / Pickup</th><th class="py-3 px-3">Notes</th><th class="py-3 px-3">Summary</th><th class="py-3 px-3 text-center">Recording</th>
               </tr>
             </thead>
             <tbody id="tbody" class="divide-y divide-slate-200 text-slate-700"></tbody>
@@ -400,14 +426,42 @@
         <div id="dPills" class="flex flex-wrap gap-2 mt-3"></div>
       </div>
 
-      <div class="bg-white rounded-2xl p-4 border border-slate-200 flex items-center justify-between gap-3">
-        <div>
+      <div class="bg-white rounded-2xl p-4 border border-slate-200">
+        <div class="mb-3">
           <div class="text-sm font-bold text-slate-900">Site Visit Status</div>
-          <div class="text-[11px] text-slate-500" id="dVisitWhen">Update arrival status</div>
+          <div class="text-[11px] text-slate-500" id="dVisitWhen">Update visit status</div>
         </div>
-        <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl">
-          <button id="dVisited" onclick="setArrived(true)" class="px-3 py-1.5 rounded-lg text-xs font-bold transition">Visited</button>
-          <button id="dPending" onclick="setArrived(false)" class="px-3 py-1.5 rounded-lg text-xs font-bold transition">Pending</button>
+        <div class="grid grid-cols-3 gap-1.5" id="dStatusRow">
+          <button data-vs="Scheduled" onclick="setVisitStatus('Scheduled')" class="vsBtn px-2 py-2 rounded-lg text-[11px] font-bold border bg-white border-slate-200 text-slate-600 transition">Scheduled</button>
+          <button data-vs="Visited" onclick="setVisitStatus('Visited')" class="vsBtn px-2 py-2 rounded-lg text-[11px] font-bold border bg-white border-slate-200 text-slate-600 transition">Visited</button>
+          <button data-vs="Not Visited" onclick="setVisitStatus('Not Visited')" class="vsBtn px-2 py-2 rounded-lg text-[11px] font-bold border bg-white border-slate-200 text-slate-600 transition">Not Visited</button>
+          <button data-vs="Rescheduled" onclick="setVisitStatus('Rescheduled')" class="vsBtn px-2 py-2 rounded-lg text-[11px] font-bold border bg-white border-slate-200 text-slate-600 transition">Rescheduled</button>
+          <button data-vs="Cancelled" onclick="setVisitStatus('Cancelled')" class="vsBtn px-2 py-2 rounded-lg text-[11px] font-bold border bg-white border-slate-200 text-slate-600 transition">Cancelled</button>
+        </div>
+        <div class="mt-3">
+          <label class="block text-[11px] font-bold text-slate-500 mb-1">Site visit notes</label>
+          <textarea id="dVisitNotes" rows="2" class="w-full text-xs bg-slate-50 border border-slate-200 rounded-lg p-2 focus:bg-white focus:border-brand outline-none" placeholder="Visit note — saving replaces the previous note"></textarea>
+          <button onclick="saveNote('visit')" class="mt-1.5 bg-brand hover:bg-brandHover text-white text-[11px] font-bold px-3 py-1.5 rounded-lg transition active:scale-95 flex items-center gap-1.5"><span data-ic="check" class="w-3 h-3 block"></span> Save note → sheet</button>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 border border-slate-200">
+        <div class="flex items-center justify-between mb-1">
+          <div class="text-sm font-bold text-slate-900">Executive Callback</div>
+          <span id="dCbStatus" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">—</span>
+        </div>
+        <div class="text-[11px] text-slate-500 mb-2" id="dCbWhen"></div>
+        <div class="grid grid-cols-3 gap-1.5 mb-3" id="dCbRow">
+          <button data-cs="Pending" onclick="setCallbackStatus('Pending')" class="csBtn px-2 py-2 rounded-lg text-[11px] font-bold border bg-white border-slate-200 text-slate-600 transition">Pending</button>
+          <button data-cs="Done" onclick="setCallbackStatus('Done')" class="csBtn px-2 py-2 rounded-lg text-[11px] font-bold border bg-white border-slate-200 text-slate-600 transition">Done</button>
+          <button data-cs="No Answer" onclick="setCallbackStatus('No Answer')" class="csBtn px-2 py-2 rounded-lg text-[11px] font-bold border bg-white border-slate-200 text-slate-600 transition">No Answer</button>
+          <button data-cs="Rescheduled" onclick="setCallbackStatus('Rescheduled')" class="csBtn px-2 py-2 rounded-lg text-[11px] font-bold border bg-white border-slate-200 text-slate-600 transition">Rescheduled</button>
+          <button data-cs="Not Interested" onclick="setCallbackStatus('Not Interested')" class="csBtn px-2 py-2 rounded-lg text-[11px] font-bold border bg-white border-slate-200 text-slate-600 transition">Not Interested</button>
+        </div>
+        <label class="block text-[11px] font-bold text-slate-500 mb-1">Callback notes</label>
+        <textarea id="dCallbackNotes" rows="2" class="w-full text-xs bg-slate-50 border border-slate-200 rounded-lg p-2 focus:bg-white focus:border-brand outline-none" placeholder="Callback note — saving replaces the previous note"></textarea>
+        <div class="flex flex-wrap gap-1.5 mt-1.5">
+          <button onclick="saveNote('callback')" class="bg-brand hover:bg-brandHover text-white text-[11px] font-bold px-3 py-1.5 rounded-lg transition active:scale-95">Save note → sheet</button>
         </div>
       </div>
 
@@ -422,15 +476,24 @@
 
   <script>
     /* =========================================================================
-       BACKEND CONFIG — set these, then host anywhere (GitHub Pages, etc.)
-       API_URL  : your Apps Script Web App URL ending in /exec (the same one Bolna
-                  posts to — do NOT copy the ?token=… part).
-       API_TOKEN: leave '' unless you set DASHBOARD_KEY in Script Properties.
-                  NEVER put WEBHOOK_TOKEN here — it is visible in view-source and
-                  would let anyone post fake calls into your sheet.
+       HOSTED IN APPS SCRIPT — no URL to configure.
+       The page calls CD_api() in CallDeskApi.gs via google.script.run (served by your UI.gs doGet).
+       Opened outside Apps Script (e.g. as a local file) it falls back to sample data.
        ========================================================================= */
-    const API_URL   = "https://script.google.com/macros/s/AKfycbw_HtNrcECBF0lzRbzgwznSwXEUaN6G18WtV9dDTVwdxVZGfdZxDNb-mUj54GGy9VRTwg/exec";   // <-- paste https://script.google.com/macros/s/…/exec
-    const API_TOKEN = "";   // <-- optional, must equal DASHBOARD_KEY if you set one
+    const API_URL = (typeof google!=='undefined' && google.script && google.script.run) ? 'gas' : '';
+
+    /* Test callers to hide from the dashboard (safety net — backend also hides them).
+       Numbers are matched on their last 10 digits, so formatting/+91 doesn't matter.
+       This list mirrors your "Test_call_automation" sheet tab. */
+    const TEST_NUMBERS = [
+      "9819870028","8828740809","9619110690","9967535061","9870944242",
+      "8830155702","9224452231","9222144863","9167044694","9167213904",
+      "9028328642","9820009726","7798390479","1409800193","1409800246",
+      "1409809752","9920757101","8591260093","9820267071"
+    ];
+    const _normNum = v => String(v==null?'':v).replace(/\D/g,'').slice(-10);
+    const TEST_SET = new Set(TEST_NUMBERS.map(_normNum));
+    const isTestLead = l => !!(l && (l.isTest===true || TEST_SET.has(_normNum(l.phone))));
 
     /* ===== inline SVG icons (no external font; always render) ===== */
     const ICN = {
@@ -519,13 +582,19 @@
       else { sb.classList.add('-translate-x-full'); sc.classList.add('opacity-0','pointer-events-none'); }
     }
 
-    /* ===== backend (fetch against the Apps Script Web App) ===== */
+    /* ===== backend: google.script.run → CD_api() in CallDeskApi.gs ===== */
     function apiGet(params){
-      const u=new URL(API_URL);
-      Object.keys(params).forEach(k=>u.searchParams.set(k,params[k]));
-      if(API_TOKEN) u.searchParams.set('key',API_TOKEN);
-      return fetch(u.toString(),{method:'GET',redirect:'follow'}).then(r=>r.json());
+      return new Promise((resolve,reject)=>{
+        google.script.run.withSuccessHandler(resolve).withFailureHandler(reject).CD_api(params);
+      });
     }
+    /* ---------- call streams: enquiry (incoming) · stl = Speed to Dial (outgoing) · nsfp = No-show follow-up ---------- */
+    const STREAMS={enquiry:{label:'Enquiry',short:'ENQ',cnt:'enquiryCount',ms:'enquiryMs',sum:'enqSummary',cls:'bg-emerald-100 text-emerald-700'},
+                   stl:{label:'Speed to Dial',short:'STD',cnt:'stlCount',ms:'stlMs',sum:'stlSummary',cls:'bg-rose-100 text-brand'},
+                   nsfp:{label:'No-show follow-up',short:'NSFP',cnt:'nsfpCount',ms:'nsfpMs',sum:'nsfSummary',cls:'bg-sky-100 text-sky-700'}};
+    function inStream(l,k){ return (+l[STREAMS[k].cnt]||0)>0; }
+    function streamMs(l,k){ return (k&&STREAMS[k]) ? (+l[STREAMS[k].ms]||0) : (+l.callMs||0); }
+    function summaryFor(l){ const k=STREAMS[activeDir]; return (k && l[k.sum]) ? l[k.sum] : (l.summary||''); }
     function showConfigBanner(){ const b=document.getElementById('cfgBanner'); if(b) b.classList.remove('hidden'); }
 
     function refreshData(){ fetchPayload(false); }
@@ -533,12 +602,12 @@
     function fetchPayload(isPoll){
       const ic2=document.getElementById('refreshIcon'); if(!isPoll) ic2.classList.add('animate-spin');
       if(!API_URL){
-        setTimeout(()=>{ ic2.classList.remove('animate-spin'); showConfigBanner(); onPayload({leads:SAMPLE,generatedAt:'(sample)'},isPoll); },150);
+        setTimeout(()=>{ ic2.classList.remove('animate-spin'); showConfigBanner(); onPayload({leads:SAMPLE.map(seedSample),generatedAt:'(sample)'},isPoll); },150);
         return;
       }
       apiGet({action:'payload'})
         .then(p=>{ ic2.classList.remove('animate-spin'); if(!p || p.ok===false) throw new Error((p&&p.error)||'bad payload'); onPayload(p,isPoll); })
-        .catch(err=>{ ic2.classList.remove('animate-spin'); console.warn('fetchPayload:',err); if(!isPoll) toast('⚠️ Could not reach backend — check API_URL and that the Web App is deployed to "Anyone"'); });
+        .catch(err=>{ ic2.classList.remove('animate-spin'); console.warn('fetchPayload:',err); if(!isPoll) toast('⚠️ Could not load the sheet — check SHEET_ID in Server.gs and re-deploy'); });
     }
 
     function normDir(d){ d=String(d||'').toLowerCase();
@@ -547,13 +616,20 @@
       return 'unknown'; }
     function collectLeads(p){
       if(!p) return [];
+      let arr=[];
       if(Array.isArray(p.inboundLeads)||Array.isArray(p.outboundLeads)){
         const inb=(p.inboundLeads||[]).map(l=>{l.direction='inbound'; return l;});
         const out=(p.outboundLeads||[]).map(l=>{l.direction='outbound'; return l;});
-        return inb.concat(out);
+        arr=inb.concat(out);
+      } else if(Array.isArray(p.leads)){
+        arr=p.leads.map(l=>{l.direction=normDir(l.direction); return l;});
       }
-      if(Array.isArray(p.leads)) return p.leads.map(l=>{l.direction=normDir(l.direction); return l;});
-      return [];
+      /* hide test callers + coerce stream counts to numbers */
+      return arr.filter(l=>!isTestLead(l)).map(l=>{
+        l.enquiryCount=+l.enquiryCount||0; l.stlCount=+l.stlCount||0; l.nsfpCount=+l.nsfpCount||0;
+        l.enquiryMs=+l.enquiryMs||0; l.stlMs=+l.stlMs||0; l.nsfpMs=+l.nsfpMs||0; l.callMs=+l.callMs||0;
+        return l;
+      });
     }
     function onPayload(p,isPoll){
       ALL=collectLeads(p);
@@ -564,11 +640,23 @@
       if(!drawerOpen()) applyFilters();
     }
     function drawerOpen(){ return document.getElementById('drawer').classList.contains('open'); }
-
+    /* fills demo-only fields on the sample data so the new filters/notes show something */
+    function seedSample(l){
+      const out=l.direction==='outbound';
+      return Object.assign({
+        visitStatus: l.visitDate ? (l.arrived?'Visited':'Scheduled') : '',
+        visitNotes:'', callbackNotes:'',
+        callbackStatus: l.needsCallback?'Pending':'', callbackOwner: l.needsCallback?'Expert':'',
+        enquiryCount: out?0:1, enquiryMs: out?0:l.callMs,
+        stlCount: out?1:0, stlMs: out?l.callMs:0,
+        nsfpCount: l.leadId==='ex-3'?1:0, nsfpMs: l.leadId==='ex-3'?l.callMs:0
+      }, l);
+    }
     function renderToggleCounts(){
-      const inb=ALL.filter(l=>l.direction==='inbound').length, out=ALL.filter(l=>l.direction==='outbound').length;
-      setTxt('cAll',ALL.length); setTxt('cIn',inb); setTxt('cOut',out);
-      document.getElementById('dirHint').classList.toggle('hidden', !(ALL.length>0 && inb===0 && out===0));
+      setTxt('cAll',ALL.length);
+      setTxt('cEnq',ALL.filter(l=>inStream(l,'enquiry')).length);
+      setTxt('cStl',ALL.filter(l=>inStream(l,'stl')).length);
+      setTxt('cNsf',ALL.filter(l=>inStream(l,'nsfp')).length);
     }
     function setDir(d){ activeDir=d; currentPage=1;
       document.querySelectorAll('[data-dir]').forEach(b=>{ const on=b.getAttribute('data-dir')===d;
@@ -578,40 +666,77 @@
     function setRange(r){ activeRange=r; currentPage=1;
       document.querySelectorAll('[data-range]').forEach(b=>{ const on=b.getAttribute('data-range')===r;
         b.classList.toggle('active',on); b.classList.toggle('text-white/70',!on); });
+      document.getElementById('customRange').classList.toggle('hidden', r!=='custom');
       applyFilters();
+    }
+    function rangeOk(l){
+      if(activeRange==='all') return true;
+      const ms=streamMs(l, activeDir==='all'?null:activeDir);
+      if(!ms) return false;
+      if(activeRange==='custom'){
+        const s=val('dStart'), e=val('dEnd');
+        if(s && ms < new Date(s+'T00:00:00').getTime()) return false;
+        if(e && ms > new Date(e+'T23:59:59').getTime()) return false;
+        return true;
+      }
+      const d=new Date(); d.setHours(0,0,0,0);
+      const n=activeRange==='1'?1:parseInt(activeRange,10);
+      return ms >= d.getTime()-(n-1)*86400000;
     }
 
     function currentFiltered(){
-      const fTemp=val('fTemp'), fPur=val('fPurpose'), q=val('fSearch').toLowerCase().trim(), now=Date.now();
+      const fTemp=val('fTemp'), fPur=val('fPurpose'), q=val('fSearch').toLowerCase().trim();
       return ALL.filter(l=>{
-        if(activeDir!=='all' && l.direction!==activeDir) return false;
-        if(activeRange!=='all' && l.callMs){ const days=activeRange==='1'?1:parseInt(activeRange,10); if(now-l.callMs>days*86400000) return false; }
+        if(isTestLead(l)) return false;
+        if(activeDir!=='all' && !inStream(l,activeDir)) return false;
+        if(!rangeOk(l)) return false;
         if(fTemp!=='all' && (l.temp||'')!==fTemp) return false;
         if(fPur!=='all' && (l.purpose||'')!==fPur) return false;
-        if(q){ const hay=((l.name||'')+' '+(l.phone||'')+' '+(l.summary||'')+' '+(l.origin||'')).toLowerCase(); if(hay.indexOf(q)<0) return false; }
+        if(q){ const hay=((l.name||'')+' '+(l.phone||'')+' '+(l.summary||'')+' '+(l.origin||'')+' '+(l.leadId||'')).toLowerCase(); if(hay.indexOf(q)<0) return false; }
         return true;
       });
     }
+    /* must match the site_visit_status dropdown in the Leads tab exactly */
+    const VISIT_STATUSES=['Scheduled','Visited','Not Visited','Rescheduled','Cancelled'];
+    const vsNorm=s=>String(s||'').trim().toLowerCase();
+    const isVisited=s=>vsNorm(s)==='visited';
+    function hasVisit(l){ const st=vsNorm(l.visitStatus); if(st==='cancelled') return false; return !!(l.visitDate || st); }
+    function isNoShow(l){
+      if((+l.nsfpCount||0)>0) return true;
+      if(!l.visitDate) return false;
+      const vd=new Date(String(l.visitDate).replace(' ','T')); if(isNaN(vd)) return false;
+      const st=vsNorm(l.visitStatus); if(st==='not visited') return true; if(st==='cancelled'||st==='visited') return false;
+      return vd.getTime()<Date.now();
+    }
+    function matchFilter(l){
+      switch(activeKpi){
+        case 'visits': case 'bookvisit': return hasVisit(l);
+        case 'hot': return (l.temp||'').toLowerCase()==='hot';
+        case 'callbacks': case 'callback': return !!l.needsCallback;
+        case 'enquiry': return (+l.enquiryCount||0)>0;
+        case 'stl': return (+l.stlCount||0)>0;
+        case 'nsfp': return isNoShow(l);
+        case 'pickup': return !!l.pickup;
+        default: return true;
+      }
+    }
+    function syncChips(){ document.querySelectorAll('[data-chip]').forEach(b=>b.classList.toggle('active', b.getAttribute('data-chip')===activeKpi)); }
     function applyFilters(){
       let f=currentFiltered(); const s=val('fSort');
       if(s==='newest') f.sort((a,b)=>(b.callMs||0)-(a.callMs||0));
       else if(s==='oldest') f.sort((a,b)=>(a.callMs||0)-(b.callMs||0));
       else if(s==='az') f.sort((a,b)=>String(a.name||'').localeCompare(String(b.name||'')));
       renderKPIs(f); renderCharts(f); renderChannel(f);
-      let rows=f;
-      if(activeKpi==='visits') rows=f.filter(l=>l.visitDate);
-      else if(activeKpi==='hot') rows=f.filter(l=>(l.temp||'').toLowerCase()==='hot');
-      else if(activeKpi==='callbacks') rows=f.filter(l=>l.needsCallback);
-      else if(activeKpi==='pickup') rows=f.filter(l=>l.pickup);
-      TABLE_ROWS=rows; clampPage_(); renderPage();
+      TABLE_ROWS=f.filter(matchFilter); clampPage_(); renderPage();
     }
     function val(id){ return document.getElementById(id).value; }
 
     function renderKPIs(d){
       const visits=d.filter(l=>l.visitDate).length;
       setTxt('kpiTotal',d.length);
-      setTxt('kpiIn',d.filter(l=>l.direction==='inbound').length);
-      setTxt('kpiOut',d.filter(l=>l.direction==='outbound').length);
+      setTxt('kpiEnq',d.filter(l=>inStream(l,'enquiry')).length);
+      setTxt('kpiStl',d.filter(l=>inStream(l,'stl')).length);
+      setTxt('kpiNsf',d.filter(l=>inStream(l,'nsfp')).length);
       setTxt('kpiVisits',visits);
       setTxt('kpiRate', d.length? Math.round(visits/d.length*100)+'%':'0%');
       setTxt('kpiHot',d.filter(l=>(l.temp||'').toLowerCase()==='hot').length);
@@ -621,66 +746,88 @@
       setTxt('liveCount',d.length); setTxt('totCount',d.length);
     }
     function renderChannel(d){
-      const inb=d.filter(l=>l.direction==='inbound'), out=d.filter(l=>l.direction==='outbound');
-      const ci=inb.length? Math.round(inb.filter(l=>l.visitDate).length/inb.length*100):0;
-      const co=out.length? Math.round(out.filter(l=>l.visitDate).length/out.length*100):0;
-      setTxt('convInLbl',ci+'%'); setTxt('convOutLbl',co+'%');
-      document.getElementById('convInBar').style.width=ci+'%';
-      document.getElementById('convOutBar').style.width=co+'%';
+      [['enquiry','Enq'],['stl','Stl'],['nsfp','Nsf']].forEach(([k,id])=>{
+        const g=d.filter(l=>inStream(l,k)); const pct=g.length?Math.round(g.filter(hasVisit).length/g.length*100):0;
+        setTxt('conv'+id+'Lbl',pct+'%'+(g.length?'  ('+g.length+')':'')); document.getElementById('conv'+id+'Bar').style.width=pct+'%';
+      });
       setTxt('tHot',d.filter(l=>(l.temp||'').toLowerCase()==='hot').length);
       setTxt('tMed',d.filter(l=>(l.temp||'').toLowerCase()==='medium').length);
       setTxt('tCold',d.filter(l=>(l.temp||'').toLowerCase()==='cold').length);
     }
     function renderCharts(d){
-      const inH=new Array(24).fill(0), outH=new Array(24).fill(0), viH=new Array(24).fill(0);
-      d.forEach(l=>{ if(!l.callMs) return; const h=new Date(l.callMs).getHours();
-        if(l.direction==='outbound') outH[h]++; else inH[h]++; if(l.visitDate) viH[h]++; });
-      let lo=24, hi=-1; for(let h=0;h<24;h++){ if(inH[h]||outH[h]||viH[h]){ if(h<lo)lo=h; if(h>hi)hi=h; } }
+      const H={enquiry:new Array(24).fill(0),stl:new Array(24).fill(0),nsfp:new Array(24).fill(0)}, viH=new Array(24).fill(0);
+      d.forEach(l=>{
+        Object.keys(H).forEach(k=>{ if(inStream(l,k)){ const ms=streamMs(l,k)||l.callMs; if(ms) H[k][new Date(ms).getHours()]++; } });
+        if(hasVisit(l) && l.callMs) viH[new Date(l.callMs).getHours()]++;
+      });
+      let lo=24, hi=-1; for(let h=0;h<24;h++){ if(H.enquiry[h]||H.stl[h]||H.nsfp[h]||viH[h]){ if(h<lo)lo=h; if(h>hi)hi=h; } }
       if(hi<0){ lo=9; hi=18; } lo=Math.max(0,lo-1); hi=Math.min(23,hi+1);
-      const labels=[], din=[], dout=[], dvi=[];
-      for(let h=lo;h<=hi;h++){ labels.push(fmtHour(h)); din.push(inH[h]); dout.push(outH[h]); dvi.push(viH[h]); }
+      const labels=[], de=[], ds=[], dn=[], dv=[];
+      for(let h=lo;h<=hi;h++){ labels.push(fmtHour(h)); de.push(H.enquiry[h]); ds.push(H.stl[h]); dn.push(H.nsfp[h]); dv.push(viH[h]); }
       const ctx=document.getElementById('hourChart').getContext('2d');
       if(hourChart) hourChart.destroy();
-      hourChart=new Chart(ctx,{type:'bar',data:{labels:labels,datasets:[
-        {label:'Inbound',data:din,backgroundColor:'#10B981',borderRadius:4,barPercentage:.7,categoryPercentage:.7},
-        {label:'Outbound',data:dout,backgroundColor:'#8E2A3A',borderRadius:4,barPercentage:.7,categoryPercentage:.7},
-        {label:'Visits',data:dvi,backgroundColor:'#C8972F',borderRadius:4,barPercentage:.7,categoryPercentage:.7}
-      ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+      const bar=(label,data,c)=>({label:label,data:data,backgroundColor:c,borderRadius:4,barPercentage:.75,categoryPercentage:.75});
+      hourChart=new Chart(ctx,{type:'bar',data:{labels:labels,datasets:[bar('Enquiry',de,'#10B981'),bar('Speed to Dial',ds,'#8E2A3A'),bar('No-show follow-up',dn,'#0EA5E9'),bar('Visits',dv,'#C8972F')]},
+        options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
         scales:{y:{beginAtZero:true,ticks:{precision:0},grid:{color:'#F1E9E4'}},x:{grid:{display:false}}}}});
     }
     function fmtHour(h){ const ap=h<12?'AM':'PM'; let hh=h%12; if(hh===0)hh=12; return hh+' '+ap; }
 
-    function dirBadge(dir){
-      if(dir==='inbound') return '<span class="inline-flex w-7 h-7 rounded-lg bg-emerald-100 text-emerald-600 items-center justify-center" title="Incoming">'+ic('arrow-down-left','w-3.5 h-3.5')+'</span>';
-      if(dir==='outbound') return '<span class="inline-flex w-7 h-7 rounded-lg bg-rose-100 text-brand items-center justify-center" title="Outgoing">'+ic('arrow-up-right','w-3.5 h-3.5')+'</span>';
-      return '<span class="inline-flex w-7 h-7 rounded-lg bg-slate-100 text-slate-400 items-center justify-center" title="Unknown">'+ic('phone','w-3.5 h-3.5')+'</span>';
+    /* latest note only — older cells may hold stamped history ("[28 Dec, 11:43] text\nolder…") */
+    function latestNote(n){ return String(n||'').split('\n').map(x=>x.trim()).filter(Boolean)[0]||''; }
+    function cleanNote(n){ return latestNote(n).replace(/^\[[^\]]{3,25}\]\s*/,''); }
+    function notesCell(l){
+      const v=cleanNote(l.visitNotes), c=cleanNote(l.callbackNotes);
+      if(!v && !c) return '<span class="text-slate-300 cursor-pointer" onclick="openDrawer(\''+l._key+'\')">+ Add</span>';
+      const line=(tag,cls,t)=>t?'<div class="mb-1"><span class="inline-block text-[9px] font-extrabold px-1 rounded '+cls+' mr-1">'+tag+'</span><span class="text-slate-700 line-clamp-2 inline">'+esc(t)+'</span></div>':'';
+      return '<div class="cursor-pointer hover:opacity-80" title="'+esc((v?'Visit: '+v:'')+(v&&c?'\n':'')+(c?'Callback: '+c:''))+'" onclick="openDrawer(\''+l._key+'\')">'+
+        line('VISIT','bg-amber-100 text-amber-800',v)+line('CB','bg-rose-100 text-rose-800',c)+'</div>';
+    }
+    function streamBadges(l){
+      const out=Object.keys(STREAMS).filter(k=>inStream(l,k)).map(k=>{
+        const S=STREAMS[k]; return '<span class="inline-block '+S.cls+' text-[9px] font-extrabold px-1.5 py-0.5 rounded" title="'+S.label+' · '+(+l[S.cnt])+' call(s)">'+S.short+(+l[S.cnt]>1?' ×'+(+l[S.cnt]):'')+'</span>';
+      });
+      return out.length?'<div class="flex flex-col items-start gap-1">'+out.join('')+'</div>':'<span class="text-slate-300">—</span>';
     }
     function tempClass(t){ t=(t||'').toLowerCase();
       if(t==='hot') return 'bg-rose-100 text-rose-700 border-rose-300';
       if(t==='medium') return 'bg-amber-100 text-amber-800 border-amber-300';
       if(t==='cold') return 'bg-slate-100 text-slate-600 border-slate-300';
       return 'bg-slate-100 text-slate-600 border-slate-300'; }
+    function visitStatusClass(s){ s=vsNorm(s);
+      if(s==='not visited') return 'text-rose-600';
+      if(s==='visited') return 'text-emerald-600';
+      if(s==='rescheduled') return 'text-violet-600';
+      if(s==='cancelled') return 'text-slate-400 line-through';
+      if(s==='scheduled') return 'text-brandGold';
+      return 'text-slate-400'; }
     function visitWhen(l){ return l.visitDate?(l.visitDate+(l.visitTime?' '+l.visitTime:'')):''; }
     function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 
     function renderTable(rows){
       const tb=document.getElementById('tbody');
-      if(!rows.length){ tb.innerHTML='<tr><td colspan="9" class="py-8 text-center text-slate-400 font-medium"><span class="inline-block w-7 h-7 mb-2">'+ic('folder-open','w-7 h-7')+'</span><br>No calls match these filters.</td></tr>'; return; }
+      if(!rows.length){ tb.innerHTML='<tr><td colspan="10" class="py-8 text-center text-slate-400 font-medium"><span class="inline-block w-7 h-7 mb-2">'+ic('folder-open','w-7 h-7')+'</span><br>No calls match these filters.</td></tr>'; return; }
       tb.innerHTML=rows.map(l=>{
-        const visitHTML=l.visitDate?'<span class="font-bold text-emerald-700">'+esc(visitWhen(l))+'</span>':'<span class="text-slate-300">—</span>';
+        const vs=l.visitStatus?('<span class="block text-[10px] font-bold mt-0.5 '+visitStatusClass(l.visitStatus)+'">'+esc(l.visitStatus)+'</span>'):'';
+        const visitHTML=(l.visitDate||l.visitStatus)?('<span class="font-bold text-emerald-700">'+(esc(visitWhen(l))||'—')+'</span>'+vs):'<span class="text-slate-300">—</span>';
         let cbHTML='<span class="text-slate-300">—</span>';
-        if(l.needsCallback) cbHTML='<span class="font-bold text-brand">'+(esc(l.callbackAt)||'ASAP')+'</span><span class="inline-block ml-1 bg-rose-100 text-rose-800 text-[9px] px-1.5 py-0.5 rounded font-semibold">Exec</span>';
+        if(l.needsCallback || l.callbackStatus){
+          cbHTML=(l.callbackAt||l.needsCallback?'<span class="font-bold '+(l.needsCallback?'text-brand':'text-slate-400')+'">'+(esc(l.callbackAt)||'ASAP')+'</span>':'')+
+            (l.callbackStatus?'<span class="block w-fit mt-1 text-[9px] font-extrabold px-1.5 py-0.5 rounded '+cbStatusClass(l.callbackStatus)+'">'+esc(l.callbackStatus)+'</span>'
+                             :'<span class="inline-block ml-1 bg-rose-100 text-rose-800 text-[9px] px-1.5 py-0.5 rounded font-semibold">Exec</span>');
+        }
         const originHTML=l.pickup
           ? '<div class="text-slate-700">'+(esc(l.origin)||'—')+'</div><span class="inline-block mt-0.5 bg-amber-100 text-amber-800 text-[9px] px-1.5 py-0.5 rounded font-bold border border-amber-300">🚖 '+(esc(l.pickupArea)||'Pickup')+'</span>'
           : '<span class="text-slate-500">'+(esc(l.origin)||'—')+'</span>';
-        const summaryCell=l.summary
-          ? '<div class="cursor-pointer group" onclick="openDrawer(\''+l._key+'\')"><p class="text-slate-600 line-clamp-2 group-hover:text-brand">'+esc(l.summary)+'</p><span class="text-[10px] text-brand font-semibold">Open ▸</span></div>'
+        const sumTxt=summaryFor(l);
+        const summaryCell=sumTxt
+          ? '<div class="cursor-pointer group" onclick="openDrawer(\''+l._key+'\')"><p class="text-slate-600 line-clamp-2 group-hover:text-brand">'+esc(sumTxt)+'</p><span class="text-[10px] text-brand font-semibold">Open ▸</span></div>'
           : '<span class="text-slate-300">—</span>';
         const rec=l.recordingUrl
           ? '<button onclick="openDrawer(\''+l._key+'\')" class="inline-flex items-center gap-1 bg-rose-50 text-brand hover:bg-rose-100 font-bold text-[11px] px-2.5 py-1 rounded-lg transition">'+ic('play','w-2.5 h-2.5')+' Play</button>'
           : '<span class="text-slate-300 text-[11px]">None</span>';
         return '<tr class="hover:bg-slate-50/80 align-top">'+
-          '<td class="py-3.5 px-3">'+dirBadge(l.direction)+'</td>'+
+          '<td class="py-3.5 px-3">'+streamBadges(l)+'</td>'+
           '<td class="py-3.5 px-3"><div class="font-bold text-slate-900 truncate cursor-pointer hover:text-brand" title="'+esc(l.name)+'" onclick="openDrawer(\''+l._key+'\')">'+(esc(l.name)||'Unknown')+'</div>'+
             '<a href="'+(l.phone?('tel:'+esc(l.phone)):'#')+'" class="text-brand hover:underline font-semibold text-[11px]">'+(esc(l.phone)||'—')+'</a>'+
             '<div class="text-[10px] text-slate-400 mt-0.5">'+(esc(l.callDisplay)||'')+'</div></td>'+
@@ -691,6 +838,7 @@
           '<td class="py-3.5 px-3">'+visitHTML+'</td>'+
           '<td class="py-3.5 px-3">'+cbHTML+'</td>'+
           '<td class="py-3.5 px-3">'+originHTML+'</td>'+
+          '<td class="py-3.5 px-3">'+notesCell(l)+'</td>'+
           '<td class="py-3.5 px-3">'+summaryCell+'</td>'+
           '<td class="py-3.5 px-3 text-center">'+rec+'</td></tr>';
       }).join('');
@@ -700,16 +848,19 @@
       currentPage=1;
       activeKpi=(activeKpi===k && k!=='all')?'all':k;
       document.querySelectorAll('.kpi').forEach(el=>el.classList.toggle('active',el.getAttribute('data-kpi')===activeKpi && activeKpi!=='all'));
+      syncChips();
       const chip=document.getElementById('drillChip');
       if(activeKpi==='all'){ chip.classList.add('hidden'); chip.classList.remove('flex'); }
       else { chip.classList.remove('hidden'); chip.classList.add('flex');
-        setTxt('drillLabel',{visits:'Visits booked',hot:'Hot leads',callbacks:'Exec callbacks',pickup:'Pickup requested'}[activeKpi]||'All'); }
+        setTxt('drillLabel',{visits:'Visits booked',bookvisit:'Visits booked',hot:'Hot leads',callbacks:'Exec callbacks',callback:'Exec callbacks',enquiry:'Enquiry calls',stl:'Speed-to-lead',nsfp:'No-show follow-up',pickup:'Pickup requested'}[activeKpi]||'All'); }
       applyFilters();
     }
 
     function ackKey(l,t){ return l._key+'|'+t; }
     function isAcked(l,t){ if(LOCAL_ACK[ackKey(l,t)]) return true; return t==='visit'?!!l.visitAck:!!l.callbackAck; }
-    function hasVisitNotif(l){ return !!l.visitDate; }
+    /* visit stays in Alerts only while it still needs action: Scheduled, Rescheduled or no status yet.
+       Setting Visited / Not Visited / Cancelled (saved to the sheet) removes it permanently. */
+    function hasVisitNotif(l){ const st=vsNorm(l.visitStatus); return !!l.visitDate && (st===''||st==='scheduled'||st==='rescheduled'); }
     function hasCbNotif(l){ return !!l.needsCallback; }
     function acknowledge(key,type,ev){
       if(ev) ev.stopPropagation();
@@ -741,6 +892,8 @@
     function buildNotifications(){
       const openVisits=ALL.filter(l=>hasVisitNotif(l)&&!isAcked(l,'visit')), openCbs=ALL.filter(l=>hasCbNotif(l)&&!isAcked(l,'callback'));
       setTxt('notifBadge',openVisits.length+openCbs.length);
+      const body=document.getElementById('notifBody'), panelOpen=!document.getElementById('notifPanel').classList.contains('hidden');
+      if(panelOpen && Array.from(body.querySelectorAll('input')).some(i=>i.value.trim() || i===document.activeElement)) return; // user is typing — redraw on next refresh
       let html='';
       html+=notifHeader('📞 Executive callback requested',openCbs.length,'#8E2A3A');
       if(openCbs.length){ openCbs.sort((a,b)=>(b.callMs||0)-(a.callMs||0)).forEach(l=>{ html+=notifRow(l,'callback','<span class="text-[11px] font-semibold text-brand">'+(esc(l.callbackAt)||'ASAP')+'</span>',l.phone?esc(l.phone):'—'); }); }
@@ -754,9 +907,19 @@
     }
     function notifHeader(t,c,color){ return '<div class="px-4 py-2 flex items-center justify-between sticky top-0 z-10" style="background:'+color+'"><span class="text-[12px] font-bold text-white">'+t+'</span><span class="text-[10px] font-extrabold bg-white/90 text-slate-800 px-2 py-0.5 rounded-full">'+c+'</span></div>'; }
     function notifEmpty(m){ return '<div class="px-4 py-3 text-[12px] text-slate-400">'+m+'</div>'; }
-    function notifRow(l,type,metaRight,sub){ return '<div class="px-4 py-2.5 flex items-center gap-3 hover:bg-slate-50">'+
-      '<div class="flex-grow cursor-pointer min-w-0" onclick="openDrawer(\''+l._key+'\')"><div class="flex items-center justify-between gap-2"><span class="font-bold text-slate-800 text-[13px] truncate">'+(esc(l.name)||'—')+'</span>'+metaRight+'</div><div class="text-[11px] text-slate-500 mt-0.5">'+sub+'</div></div>'+
-      '<button class="ackBtn shrink-0 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 rounded-lg px-2.5 py-1.5 text-[11px] font-bold flex items-center gap-1" onclick="acknowledge(\''+l._key+'\',\''+type+'\',event)">'+ic('check','w-3 h-3')+' Done</button></div>'; }
+    function notifRow(l,type,metaRight,sub){
+      const col=type==='callback'?'callback_notes':'site_visit_notes';
+      const lbl=type==='callback'?'callback':'visit';
+      return '<div class="px-4 py-2.5 hover:bg-slate-50">'+
+        '<div class="flex items-center gap-3">'+
+          '<div class="flex-grow cursor-pointer min-w-0" onclick="openDrawer(\''+l._key+'\')"><div class="flex items-center justify-between gap-2"><span class="font-bold text-slate-800 text-[13px] truncate">'+(esc(l.name)||'—')+'</span>'+metaRight+'</div><div class="text-[11px] text-slate-500 mt-0.5">'+sub+'</div></div>'+
+          '<button class="ackBtn shrink-0 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 rounded-lg px-2.5 py-1.5 text-[11px] font-bold flex items-center gap-1" onclick="acknowledge(\''+l._key+'\',\''+type+'\',event)">'+ic('check','w-3 h-3')+' Done</button>'+
+        '</div>'+
+        '<div class="flex items-center gap-1.5 mt-1.5">'+
+          '<input id="an_'+type+'_'+l._key+'" type="text" placeholder="'+(cleanNote(type==='callback'?l.callbackNotes:l.visitNotes)?'Replace: '+esc(cleanNote(type==='callback'?l.callbackNotes:l.visitNotes)).slice(0,40):'Add '+lbl+' note…')+'" onclick="event.stopPropagation()" class="flex-grow text-[11px] bg-white border border-slate-200 rounded-lg px-2 py-1.5 outline-none focus:border-brand">'+
+          '<button onclick="alertNote(\''+l._key+'\',\''+type+'\',\''+col+'\')" class="shrink-0 bg-brand hover:bg-brandHover text-white rounded-lg px-2.5 py-1.5 text-[11px] font-bold">Log</button>'+
+        '</div>'+
+      '</div>'; }
     function toggleNotif(){ document.getElementById('notifPanel').classList.toggle('hidden'); }
 
     /* drawer */
@@ -766,17 +929,23 @@
       const ph=document.getElementById('dPhone'); ph.innerText=l.phone||'—'; ph.href=l.phone?('tel:'+l.phone):'#';
       setTxt('dCallTime', l.callDisplay?('· '+l.callDisplay):'');
       const di=document.getElementById('dDirIcon');
-      di.className='w-11 h-11 rounded-xl flex items-center justify-center shrink-0 '+(l.direction==='outbound'?'bg-rose-100 text-brand':l.direction==='inbound'?'bg-emerald-100 text-emerald-600':'bg-slate-100 text-slate-400');
-      di.innerHTML=ic(l.direction==='outbound'?'arrow-up-right':l.direction==='inbound'?'arrow-down-left':'phone','w-5 h-5');
-      setTxt('dSummary',l.summary||'No summary available.');
+      const k0=(activeDir!=='all'&&inStream(l,activeDir))?activeDir:(['nsfp','stl','enquiry'].find(k=>inStream(l,k))||'');
+      di.className='w-11 h-11 rounded-xl flex items-center justify-center shrink-0 '+(k0?STREAMS[k0].cls:'bg-slate-100 text-slate-400');
+      di.innerHTML=ic(k0==='stl'?'arrow-up-right':k0==='enquiry'?'arrow-down-left':k0==='nsfp'?'user-check':'phone','w-5 h-5');
+      setTxt('dSummary',summaryFor(l)||'No summary available.');
       const pills=[];
+      Object.keys(STREAMS).forEach(k=>{ if(inStream(l,k)){ const S=STREAMS[k]; const st=k==='stl'?l.stlStage:k==='nsfp'?l.nsfpStage:''; pills.push('<span class="text-[11px] font-bold px-2.5 py-1 rounded-lg '+S.cls+'">'+S.label+' ×'+(+l[S.cnt])+(st?' · '+esc(st):'')+'</span>'); } });
       if(l.intent) pills.push('<span class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-rose-50 text-brand border border-rose-200">Intent: '+esc(l.intent)+'</span>');
       if(l.sentiment){ pills.push('<span class="text-[11px] font-bold px-2.5 py-1 rounded-lg '+sentClass(l.sentiment)+'">Sentiment: '+esc(l.sentiment)+'</span>'); }
       document.getElementById('dPills').innerHTML=pills.join('');
       setTxt('dVisitWhen', l.visitDate?('Booked for '+visitWhen(l)):'No visit booked');
-      paintArrived(!!l.arrived);
+      paintVisitStatus(l.visitStatus||'');
+      document.getElementById('dVisitNotes').value=cleanNote(l.visitNotes);
+      document.getElementById('dCallbackNotes').value=cleanNote(l.callbackNotes);
+      paintCallbackStatus(l.callbackStatus || (l.needsCallback?'Pending':''));
+      setTxt('dCbWhen', l.callbackOwner?('Owner: '+l.callbackOwner+(l.callbackAt?(' · '+l.callbackAt):'')):'No callback requested');
       const a=document.getElementById('aud');
-      if(l.recordingUrl){ document.getElementById('dAudioCard').classList.remove('hidden'); document.getElementById('dNoAudio').classList.add('hidden'); a.src=l.recordingUrl; a.load(); resetPlayer(); }
+      if(l.recordingUrl){ document.getElementById('dAudioCard').classList.remove('hidden'); document.getElementById('dNoAudio').classList.add('hidden'); a.pause(); a.removeAttribute('src'); a.load(); a._lead=null; setTxt('dDuration','—'); resetPlayer(); }
       else { document.getElementById('dAudioCard').classList.add('hidden'); document.getElementById('dNoAudio').classList.remove('hidden'); a.pause(); a.removeAttribute('src'); }
       renderTranscript(l);
       document.getElementById('drawer').classList.add('open');
@@ -800,18 +969,73 @@
       }
       box.innerHTML='<div class="text-xs text-slate-400 italic">Full transcript not available for this call. Summary shown above. <span class="not-italic font-semibold text-brand">Send a <code class="bg-slate-100 px-1 rounded">transcript</code> field from the backend to show turn-by-turn dialogue here.</span></div>';
     }
-    function paintArrived(arrived){
-      const v=document.getElementById('dVisited'), p=document.getElementById('dPending');
-      v.className='px-3 py-1.5 rounded-lg text-xs font-bold transition '+(arrived?'bg-emerald-500 text-white shadow':'text-slate-500');
-      p.className='px-3 py-1.5 rounded-lg text-xs font-bold transition '+(!arrived?'bg-brand text-white shadow':'text-slate-500');
+    function paintVisitStatus(status){
+      status=String(status||'').toLowerCase();
+      document.querySelectorAll('#dStatusRow .vsBtn').forEach(b=>{
+        const on=b.getAttribute('data-vs').toLowerCase()===status;
+        b.classList.toggle('bg-brand',on); b.classList.toggle('text-white',on); b.classList.toggle('border-brand',on);
+        b.classList.toggle('bg-white',!on); b.classList.toggle('text-slate-600',!on); b.classList.toggle('border-slate-200',!on);
+      });
     }
-    function setArrived(arrived){
-      const l=KEYMAP[drawerKey]; if(!l) return; l.arrived=arrived; paintArrived(arrived);
-      if(API_URL){
-        apiGet({action:'arrived',leadId:l._key,arrived:String(arrived)})
-          .then(r=>{ if(!r||!r.ok) toast('⚠️ Visit status not saved to sheet'); })
-          .catch(()=>toast('⚠️ Visit status not saved — check connection'));
-      } else { toast('ℹ️ Saved locally (set API_URL to persist)'); }
+    function setVisitStatus(status){
+      const l=KEYMAP[drawerKey]; if(!l) return;
+      l.visitStatus=status; l.arrived=isVisited(status); paintVisitStatus(status);
+      saveField(l,'site_visit_status',status,false,'Visit status');
+      applyFilters();
+    }
+    function saveNote(scope){
+      const l=KEYMAP[drawerKey]; if(!l) return;
+      const col=scope==='callback'?'callback_notes':'site_visit_notes';
+      const ta=document.getElementById(scope==='callback'?'dCallbackNotes':'dVisitNotes');
+      const txt=(ta.value||'').trim(); if(!txt){ toast('Nothing to save'); return; }
+      if(scope==='callback') l.callbackNotes=txt; else l.visitNotes=txt;
+      saveField(l,col,txt,false,'Note');
+      applyFilters();
+    }
+    /* must match the callback_status dropdown in the Leads tab exactly */
+    const CB_STATUSES=['Pending','Done','No Answer','Rescheduled','Not Interested'];
+    const cbClosed=s=>/^(done|not interested)$/i.test(String(s||'').trim());
+    function cbStatusClass(s){ s=String(s||'').trim().toLowerCase();
+      if(s==='done') return 'bg-emerald-100 text-emerald-700';
+      if(s==='not interested') return 'bg-slate-200 text-slate-600';
+      if(s==='no answer') return 'bg-rose-100 text-rose-700';
+      if(s==='rescheduled') return 'bg-violet-100 text-violet-700';
+      if(s==='pending') return 'bg-amber-100 text-amber-800';
+      return 'bg-slate-100 text-slate-600'; }
+    function paintCallbackStatus(st){
+      const n=String(st||'').toLowerCase();
+      document.querySelectorAll('#dCbRow .csBtn').forEach(b=>{
+        const on=b.getAttribute('data-cs').toLowerCase()===n;
+        b.classList.toggle('bg-brand',on); b.classList.toggle('text-white',on); b.classList.toggle('border-brand',on);
+        b.classList.toggle('bg-white',!on); b.classList.toggle('text-slate-600',!on); b.classList.toggle('border-slate-200',!on);
+      });
+      const pill=document.getElementById('dCbStatus');
+      pill.className='text-[11px] font-bold px-2 py-0.5 rounded-full '+cbStatusClass(st); pill.innerText=st||'—';
+    }
+    function setCallbackStatus(st){
+      const l=KEYMAP[drawerKey]; if(!l) return;
+      l.callbackStatus=st;
+      l.needsCallback=!cbClosed(st);
+      l.callbackAck=cbClosed(st);
+      if(cbClosed(st)) LOCAL_ACK[ackKey(l,'callback')]=true; else delete LOCAL_ACK[ackKey(l,'callback')];
+      paintCallbackStatus(st);
+      saveField(l,'callback_status',st,false,'Callback status');
+      buildNotifications(); renderKPIs(currentFiltered()); applyFilters();
+    }
+    function alertNote(key,type,col){
+      const l=KEYMAP[key]; if(!l) return;
+      const inp=document.getElementById('an_'+type+'_'+key); const txt=(inp.value||'').trim();
+      if(!txt){ toast('Type a note first'); return; }
+      if(type==='callback') l.callbackNotes=txt; else l.visitNotes=txt;
+      inp.value='';
+      saveField(l,col,txt,false,'Note');
+      applyFilters();
+    }
+    function saveField(l,col,val,append,label){
+      if(!API_URL){ toast('ℹ️ Sample mode — not saved to the sheet'); return; }
+      apiGet({action:append?'append':'set',leadId:l._key,col:col,val:val})
+        .then(r=>{ toast(r&&r.ok?('✅ '+label+' saved to sheet'):('⚠️ '+label+' not saved')); })
+        .catch(()=>toast('⚠️ '+label+' not saved — check connection'));
     }
 
     /* audio */
@@ -819,9 +1043,39 @@
       for(let i=0;i<N;i++){ const ht=20+Math.round(60*Math.abs(Math.sin(i*0.7))+Math.random()*25); h+='<span style="height:'+Math.min(100,ht)+'%"></span>'; }
       wf.innerHTML=h; wf.onclick=seekFromWave; }
     function resetPlayer(){ setTxt('dProgress','0%'); setTxt('dPlayLbl','Play Audio'); document.getElementById('dPlayIcon').innerHTML=ic('play','w-4 h-4'); paintWave(0); }
-    function togglePlay(){ const a=document.getElementById('aud'); if(!a.src) return;
-      if(a.paused){ a.play(); setTxt('dPlayLbl','Pause'); document.getElementById('dPlayIcon').innerHTML=ic('pause','w-4 h-4'); }
-      else { a.pause(); setTxt('dPlayLbl','Play Audio'); document.getElementById('dPlayIcon').innerHTML=ic('play','w-4 h-4'); } }
+    /* Bolna now requires an API key on recording URLs, so the browser can't load them directly.
+       The backend fetches the recording with the key and hands back something playable. */
+    const REC_CACHE={};
+    function b64ToBlobUrl(b64,mime){ const bin=atob(b64), u=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i); return URL.createObjectURL(new Blob([u],{type:mime||'audio/mpeg'})); }
+    function loadRecording(key){
+      const l=KEYMAP[key]; if(!l||!l.recordingUrl) return Promise.reject(new Error('No recording'));
+      if(!API_URL) return Promise.resolve(l.recordingUrl);                 // sample mode
+      if(REC_CACHE[key]) return Promise.resolve(REC_CACHE[key]);
+      return apiGet({action:'recording',leadId:l._key}).then(r=>{
+        if(!r||!r.ok) throw new Error((r&&r.error)||'Recording unavailable');
+        if(r.b64){ REC_CACHE[key]=b64ToBlobUrl(r.b64,r.mime); return REC_CACHE[key]; }
+        if(r.url) return r.url;                                          // short-lived signed link: never cached
+        throw new Error('Recording unavailable');
+      });
+    }
+    function togglePlay(){
+      const a=document.getElementById('aud'), key=drawerKey; if(!key) return;
+      const icon=document.getElementById('dPlayIcon');
+      if(a._lead===key && a.getAttribute('src')){
+        if(a.paused){ a.play(); setTxt('dPlayLbl','Pause'); icon.innerHTML=ic('pause','w-4 h-4'); }
+        else { a.pause(); setTxt('dPlayLbl','Play Audio'); icon.innerHTML=ic('play','w-4 h-4'); }
+        return;
+      }
+      setTxt('dPlayLbl','Loading…'); document.getElementById('dPlayBtn').disabled=true;
+      loadRecording(key).then(src=>{
+        if(drawerKey!==key) return;                                     // drawer switched while loading
+        a.src=src; a._lead=key; a.load();
+        return a.play().then(()=>{ setTxt('dPlayLbl','Pause'); icon.innerHTML=ic('pause','w-4 h-4'); });
+      }).catch(err=>{
+        setTxt('dPlayLbl','Play Audio'); icon.innerHTML=ic('play','w-4 h-4');
+        toast('⚠️ '+(err&&err.message||'Could not play recording'));
+      }).finally(()=>{ document.getElementById('dPlayBtn').disabled=false; });
+    }
     function onMeta(){ setTxt('dDuration',mmss(document.getElementById('aud').duration)); }
     function onTime(){ const a=document.getElementById('aud'); if(!a.duration) return; const r=a.currentTime/a.duration; setTxt('dProgress',Math.round(r*100)+'%'); paintWave(r); }
     function onEnded(){ setTxt('dPlayLbl','Play Audio'); document.getElementById('dPlayIcon').innerHTML=ic('play','w-4 h-4'); }
@@ -831,20 +1085,16 @@
 
     /* sheet + export */
     function loadSheetUrl(){ if(!API_URL) return; apiGet({action:'sheetUrl'}).then(r=>{ if(r&&r.ok&&r.url) sheetUrl=r.url; }).catch(()=>{}); }
-    function openSheet(){ if(sheetUrl){ window.open(sheetUrl,'_blank'); } else { toast('ℹ️ Sheet URL not loaded yet (needs API_URL)'); } }
+    function openSheet(){ if(sheetUrl){ window.open(sheetUrl,'_blank'); } else { toast('ℹ️ Sheet link not loaded yet'); } }
     function exportExcel(){
-      let f=currentFiltered();
-      if(activeKpi==='visits') f=f.filter(l=>l.visitDate);
-      else if(activeKpi==='hot') f=f.filter(l=>(l.temp||'').toLowerCase()==='hot');
-      else if(activeKpi==='callbacks') f=f.filter(l=>l.needsCallback);
-      else if(activeKpi==='pickup') f=f.filter(l=>l.pickup);
+      let f=currentFiltered().filter(matchFilter);
       if(!f.length){ toast('Nothing to export for this view'); return; }
-      const rows=f.map(l=>({'Direction':l.direction||'','Call Time':l.callDisplay||'','Name':l.name||'','Phone':l.phone||'','Temperature':l.temp||'','Purpose':l.purpose||'','Visitors':l.visitors||'','Config':l.flatSize||'','Timeline':l.timeline||'','Visit Date':l.visitDate||'','Visit Time':l.visitTime||'','Needs Exec Callback':l.needsCallback?'Yes':'','Callback At':l.callbackAt||'','Origin':l.origin||'','Pickup':l.pickup?'Yes':'','Pickup Area':l.pickupArea||'','Arrived':l.arrived?'Yes':'','Sentiment':l.sentiment||'','Intent':l.intent||'','Summary':l.summary||'','Recording URL':l.recordingUrl||''}));
+      const rows=f.map(l=>({'Lead ID':l.leadId||'','Streams':Object.keys(STREAMS).filter(k=>inStream(l,k)).map(k=>STREAMS[k].label).join(', '),'Call Time':l.callDisplay||'','Name':l.name||'','Phone':l.phone||'','Temperature':l.temp||'','Purpose':l.purpose||'','Visitors':l.visitors||'','Config':l.flatSize||'','Timeline':l.timeline||'','Visit Date':l.visitDate||'','Visit Time':l.visitTime||'','Needs Exec Callback':l.needsCallback?'Yes':'','Callback At':l.callbackAt||'','Callback Status':l.callbackStatus||'','Callback Notes':l.callbackNotes||'','Origin':l.origin||'','Pickup':l.pickup?'Yes':'','Pickup Area':l.pickupArea||'','Visit Status':l.visitStatus||'','Visit Notes':l.visitNotes||'','Enquiry Calls':l.enquiryCount||0,'STL Calls':l.stlCount||0,'NSFP Calls':l.nsfpCount||0,'Intent':l.intent||'','Summary':l.summary||'','Recording URL':l.recordingUrl||''}));
       const ws=XLSX.utils.json_to_sheet(rows);
       ws['!cols']=Object.keys(rows[0]).map(k=>({wch:k==='Summary'?48:(k==='Recording URL'?34:16)}));
       const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,'Call Log');
       const d=new Date(), stamp=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-      XLSX.writeFile(wb,'ShivVista_'+(activeDir==='all'?'All':activeDir)+'_'+activeRange+'_'+stamp+'.xlsx');
+      XLSX.writeFile(wb,'ShivVista_'+(activeDir==='all'?'All':STREAMS[activeDir].label.replace(/\W+/g,''))+'_'+activeRange+'_'+stamp+'.xlsx');
       toast('⬇️ Exported '+rows.length+' rows');
     }
 
