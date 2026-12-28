@@ -184,10 +184,10 @@
 
     <main class="max-w-[1400px] mx-auto px-4 sm:px-6 py-6 w-full space-y-6 flex-grow">
 
-      <!-- config banner (shown only when opened outside Apps Script) -->
+      <!-- config banner (shown only when API_URL is not set) -->
       <div id="cfgBanner" class="hidden bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold px-4 py-3 rounded-xl flex items-center gap-2">
         <span data-ic="info" class="w-4 h-4 block shrink-0"></span>
-        <span>Showing sample data. This page goes live when it is opened from its Apps Script Web App URL.</span>
+        <span>Showing sample data. Open this file and set <code class="bg-amber-100 px-1 rounded">API_URL</code> (top of the script) to your Apps Script Web App <code class="bg-amber-100 px-1 rounded">/exec</code> URL to go live.</span>
       </div>
 
       <!-- filters -->
@@ -476,11 +476,17 @@
 
   <script>
     /* =========================================================================
-       HOSTED IN APPS SCRIPT — no URL to configure.
-       The page calls CD_api() in CallDeskApi.gs via google.script.run (served by your UI.gs doGet).
-       Opened outside Apps Script (e.g. as a local file) it falls back to sample data.
+       BACKEND CONFIG — same setup as the Krushna Vihar dashboard
+       API_URL  : the Web App URL of the CallDeskApi project, ending in /exec
+                  (Deploy > Manage deployments. MUST be "Execute as: Me",
+                   "Who has access: Anyone".)
+       API_TOKEN: leave '' unless you set DASHBOARD_KEY in that project's
+                  Script properties (then put the same value here).
+                  Visible in view-source — obscurity, not security.
+       Leave API_URL empty to preview with sample data.
        ========================================================================= */
-    const API_URL = (typeof google!=='undefined' && google.script && google.script.run) ? 'gas' : '';
+    const API_URL   = "https://script.google.com/macros/s/AKfycbw_HtNrcECBF0lzRbzgwznSwXEUaN6G18WtV9dDTVwdxVZGfdZxDNb-mUj54GGy9VRTwg/exec";   // <-- PASTE your https://script.google.com/macros/s/…/exec URL here
+    const API_TOKEN = "";   // <-- optional, must match DASHBOARD_KEY if you set one
 
     /* Test callers to hide from the dashboard (safety net — backend also hides them).
        Numbers are matched on their last 10 digits, so formatting/+91 doesn't matter.
@@ -582,11 +588,21 @@
       else { sb.classList.add('-translate-x-full'); sc.classList.add('opacity-0','pointer-events-none'); }
     }
 
-    /* ===== backend: google.script.run → CD_api() in CallDeskApi.gs ===== */
+    /* ===== backend (fetch against the Apps Script Web App) =====
+       reads = GET; writes = POST as text/plain (no CORS preflight, and long notes fit) */
     function apiGet(params){
-      return new Promise((resolve,reject)=>{
-        google.script.run.withSuccessHandler(resolve).withFailureHandler(reject).CD_api(params);
-      });
+      const write=['set','append','ack'].indexOf(params.action)>=0;
+      let req;
+      if(write){
+        req=fetch(API_URL,{method:'POST',redirect:'follow',headers:{'Content-Type':'text/plain;charset=utf-8'},
+                           body:JSON.stringify(Object.assign({key:API_TOKEN},params))});
+      } else {
+        const u=new URL(API_URL);
+        Object.keys(params).forEach(k=>u.searchParams.set(k,params[k]));
+        if(API_TOKEN) u.searchParams.set('key',API_TOKEN);
+        req=fetch(u.toString(),{method:'GET',redirect:'follow'});
+      }
+      return req.then(r=>r.json()).then(r=>{ if(r && r.error==='unauthorized') throw new Error('unauthorized'); return r; });
     }
     /* ---------- call streams: enquiry (incoming) · stl = Speed to Dial (outgoing) · nsfp = No-show follow-up ---------- */
     const STREAMS={enquiry:{label:'Enquiry',short:'ENQ',cnt:'enquiryCount',ms:'enquiryMs',sum:'enqSummary',cls:'bg-emerald-100 text-emerald-700'},
@@ -607,7 +623,7 @@
       }
       apiGet({action:'payload'})
         .then(p=>{ ic2.classList.remove('animate-spin'); if(!p || p.ok===false) throw new Error((p&&p.error)||'bad payload'); onPayload(p,isPoll); })
-        .catch(err=>{ ic2.classList.remove('animate-spin'); console.warn('fetchPayload:',err); if(!isPoll) toast('⚠️ Could not load the sheet — check SHEET_ID in Server.gs and re-deploy'); });
+        .catch(err=>{ ic2.classList.remove('animate-spin'); console.warn('fetchPayload:',err); if(!isPoll) toast(String(err&&err.message)==='unauthorized'?'🔒 Backend refused the request — API_TOKEN must match DASHBOARD_KEY':'⚠️ Could not reach backend — check API_URL & that the Web App is deployed to "Anyone"'); });
     }
 
     function normDir(d){ d=String(d||'').toLowerCase();
