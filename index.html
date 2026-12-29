@@ -887,7 +887,8 @@
     function isAcked(l,t){ if(LOCAL_ACK[ackKey(l,t)]) return true; return t==='visit'?!!l.visitAck:!!l.callbackAck; }
     /* visit stays in Alerts only while it still needs action: Scheduled, Rescheduled or no status yet.
        Setting Visited / Not Visited / Cancelled (saved to the sheet) removes it permanently. */
-    function hasVisitNotif(l){ const st=vsNorm(l.visitStatus); return !!l.visitDate && (st===''||st==='scheduled'||st==='rescheduled'); }
+    /* a visit alert stays until someone picks ANY status for it (saved as an acknowledgement); finished ones never alert */
+    function hasVisitNotif(l){ const st=vsNorm(l.visitStatus); return !!l.visitDate && st!=='visited' && st!=='not visited' && st!=='cancelled'; }
     function hasCbNotif(l){ return !!l.needsCallback; }
     function acknowledge(key,type,ev){
       if(ev) ev.stopPropagation();
@@ -1010,8 +1011,9 @@
     function setVisitStatus(status){
       const l=KEYMAP[drawerKey]; if(!l) return;
       l.visitStatus=status; l.arrived=isVisited(status); paintVisitStatus(status);
+      l.visitAck=true; LOCAL_ACK[ackKey(l,'visit')]=true;               // any choice acknowledges the alert
       saveField(l,'site_visit_status',status,false,'Visit status');
-      applyFilters();
+      buildNotifications(); applyFilters();
     }
     function saveNote(scope){
       const l=KEYMAP[drawerKey]; if(!l) return;
@@ -1046,8 +1048,7 @@
       const l=KEYMAP[drawerKey]; if(!l) return;
       l.callbackStatus=st;
       l.needsCallback=!cbClosed(st);
-      l.callbackAck=cbClosed(st);
-      if(cbClosed(st)) LOCAL_ACK[ackKey(l,'callback')]=true; else delete LOCAL_ACK[ackKey(l,'callback')];
+      l.callbackAck=true; LOCAL_ACK[ackKey(l,'callback')]=true;          // any choice acknowledges the alert
       paintCallbackStatus(st);
       saveField(l,'callback_status',st,false,'Callback status');
       buildNotifications(); renderKPIs(currentFiltered()); applyFilters();
