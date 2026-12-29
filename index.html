@@ -445,6 +445,17 @@
           <button data-vs="Rescheduled" onclick="setVisitStatus('Rescheduled')" class="vsBtn px-2 py-2 rounded-lg text-[11px] font-bold border bg-white border-slate-200 text-slate-600 transition">Rescheduled</button>
           <button data-vs="Cancelled" onclick="setVisitStatus('Cancelled')" class="vsBtn px-2 py-2 rounded-lg text-[11px] font-bold border bg-white border-slate-200 text-slate-600 transition">Cancelled</button>
         </div>
+        <div id="rVBox" class="hidden mt-3 p-3 rounded-xl bg-violet-50 border border-violet-200">
+          <div class="text-[11px] font-bold text-violet-800 mb-2">New site visit date & time</div>
+          <div class="grid grid-cols-2 gap-2">
+            <input type="date" id="rVDate" class="w-full text-xs bg-white border border-violet-200 rounded-lg px-2 py-1.5 outline-none focus:border-violet-500">
+            <input type="time" id="rVTime" class="w-full text-xs bg-white border border-violet-200 rounded-lg px-2 py-1.5 outline-none focus:border-violet-500">
+          </div>
+          <div class="flex gap-1.5 mt-2">
+            <button id="rVSave" onclick="confirmResched('visit')" class="bg-violet-600 hover:bg-violet-700 text-white text-[11px] font-bold px-3 py-1.5 rounded-lg transition active:scale-95 disabled:opacity-60">Save reschedule</button>
+            <button onclick="closeResched('visit')" class="bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 text-[11px] font-bold px-3 py-1.5 rounded-lg">Cancel</button>
+          </div>
+        </div>
         <div class="mt-3">
           <label class="block text-[11px] font-bold text-slate-500 mb-1">Site visit notes</label>
           <textarea id="dVisitNotes" rows="2" class="w-full text-xs bg-slate-50 border border-slate-200 rounded-lg p-2 focus:bg-white focus:border-brand outline-none" placeholder="Visit note — saving replaces the previous note"></textarea>
@@ -464,6 +475,17 @@
           <button data-cs="No Answer" onclick="setCallbackStatus('No Answer')" class="csBtn px-2 py-2 rounded-lg text-[11px] font-bold border bg-white border-slate-200 text-slate-600 transition">No Answer</button>
           <button data-cs="Rescheduled" onclick="setCallbackStatus('Rescheduled')" class="csBtn px-2 py-2 rounded-lg text-[11px] font-bold border bg-white border-slate-200 text-slate-600 transition">Rescheduled</button>
           <button data-cs="Not Interested" onclick="setCallbackStatus('Not Interested')" class="csBtn px-2 py-2 rounded-lg text-[11px] font-bold border bg-white border-slate-200 text-slate-600 transition">Not Interested</button>
+        </div>
+        <div id="rCBox" class="hidden mt-3 p-3 rounded-xl bg-violet-50 border border-violet-200">
+          <div class="text-[11px] font-bold text-violet-800 mb-2">New callback date & time</div>
+          <div class="grid grid-cols-2 gap-2">
+            <input type="date" id="rCDate" class="w-full text-xs bg-white border border-violet-200 rounded-lg px-2 py-1.5 outline-none focus:border-violet-500">
+            <input type="time" id="rCTime" class="w-full text-xs bg-white border border-violet-200 rounded-lg px-2 py-1.5 outline-none focus:border-violet-500">
+          </div>
+          <div class="flex gap-1.5 mt-2">
+            <button id="rCSave" onclick="confirmResched('callback')" class="bg-violet-600 hover:bg-violet-700 text-white text-[11px] font-bold px-3 py-1.5 rounded-lg transition active:scale-95 disabled:opacity-60">Save reschedule</button>
+            <button onclick="closeResched('callback')" class="bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 text-[11px] font-bold px-3 py-1.5 rounded-lg">Cancel</button>
+          </div>
         </div>
         <label class="block text-[11px] font-bold text-slate-500 mb-1">Callback notes</label>
         <textarea id="dCallbackNotes" rows="2" class="w-full text-xs bg-slate-50 border border-slate-200 rounded-lg p-2 focus:bg-white focus:border-brand outline-none" placeholder="Callback note — saving replaces the previous note"></textarea>
@@ -495,18 +517,10 @@
     const API_URL   = "https://script.google.com/macros/s/AKfycbw_HtNrcECBF0lzRbzgwznSwXEUaN6G18WtV9dDTVwdxVZGfdZxDNb-mUj54GGy9VRTwg/exec";   // <-- PASTE your https://script.google.com/macros/s/…/exec URL here
     const API_TOKEN = "";   // <-- optional, must match DASHBOARD_KEY if you set one
 
-    /* Test callers to hide from the dashboard (safety net — backend also hides them).
-       Numbers are matched on their last 10 digits, so formatting/+91 doesn't matter.
-       This list mirrors your "Test_call_automation" sheet tab. */
-    const TEST_NUMBERS = [
-      "9819870028","8828740809","9619110690","9967535061","9870944242",
-      "8830155702","9224452231","9222144863","9167044694","9167213904",
-      "9028328642","9820009726","7798390479","1409800193","1409800246",
-      "1409809752","9920757101","8591260093","9820267071"
-    ];
+    /* Test callers are hidden by the backend, live from the "Test_call_automation" tab —
+       add or remove numbers there; nothing to edit here. */
     const _normNum = v => String(v==null?'':v).replace(/\D/g,'').slice(-10);
-    const TEST_SET = new Set(TEST_NUMBERS.map(_normNum));
-    const isTestLead = l => !!(l && (l.isTest===true || TEST_SET.has(_normNum(l.phone))));
+    const isTestLead = l => !!(l && l.isTest===true);
 
     /* ===== inline SVG icons (no external font; always render) ===== */
     const ICN = {
@@ -598,7 +612,7 @@
     /* ===== backend (fetch against the Apps Script Web App) =====
        reads = GET; writes = POST as text/plain (no CORS preflight, and long notes fit) */
     function apiGet(params){
-      const write=['set','append','ack'].indexOf(params.action)>=0;
+      const write=['set','append','ack','reschedule'].indexOf(params.action)>=0;
       let req;
       if(write){
         req=fetch(API_URL,{method:'POST',redirect:'follow',headers:{'Content-Type':'text/plain;charset=utf-8'},
@@ -971,6 +985,7 @@
       document.getElementById('dVisitNotes').value=cleanNote(l.visitNotes);
       document.getElementById('dCallbackNotes').value=cleanNote(l.callbackNotes);
       paintCallbackStatus(l.callbackStatus || (l.needsCallback?'Pending':''));
+      closeResched('visit'); closeResched('callback');
       setTxt('dCbWhen', l.callbackOwner?('Owner: '+l.callbackOwner+(l.callbackAt?(' · '+l.callbackAt):'')):'No callback requested');
       const a=document.getElementById('aud');
       const avail=recStreamsOf(l);
@@ -1010,6 +1025,8 @@
     }
     function setVisitStatus(status){
       const l=KEYMAP[drawerKey]; if(!l) return;
+      if(status==='Rescheduled'){ openResched('visit'); return; }
+      closeResched('visit');
       l.visitStatus=status; l.arrived=isVisited(status); paintVisitStatus(status);
       l.visitAck=true; LOCAL_ACK[ackKey(l,'visit')]=true;               // any choice acknowledges the alert
       saveField(l,'site_visit_status',status,false,'Visit status');
@@ -1046,12 +1063,49 @@
     }
     function setCallbackStatus(st){
       const l=KEYMAP[drawerKey]; if(!l) return;
+      if(st==='Rescheduled'){ openResched('callback'); return; }
+      closeResched('callback');
       l.callbackStatus=st;
       l.needsCallback=!cbClosed(st);
       l.callbackAck=true; LOCAL_ACK[ackKey(l,'callback')]=true;          // any choice acknowledges the alert
       paintCallbackStatus(st);
       saveField(l,'callback_status',st,false,'Callback status');
       buildNotifications(); renderKPIs(currentFiltered()); applyFilters();
+    }
+    /* ---------- reschedule: overwrites the date & time in the Leads tab ---------- */
+    const _RS={visit:{box:'rVBox',d:'rVDate',t:'rVTime',btn:'rVSave'}, callback:{box:'rCBox',d:'rCDate',t:'rCTime',btn:'rCSave'}};
+    function _isoDate(v){ v=String(v||'').trim(); let m=v.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/); if(m) return m[1]+'-'+m[2].padStart(2,'0')+'-'+m[3].padStart(2,'0');
+      m=v.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/); return m? m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0') : ''; }
+    function _hhmm(v){ const m=String(v||'').trim().match(/^(\d{1,2}):(\d{2})/); return m? m[1].padStart(2,'0')+':'+m[2] : ''; }
+    function openResched(type){
+      const l=KEYMAP[drawerKey]; if(!l) return; const R=_RS[type];
+      const d=type==='visit'?l.visitDate:l.callbackDate, t=type==='visit'?l.visitTime:l.callbackTime;
+      document.getElementById(R.d).value=_isoDate(d); document.getElementById(R.t).value=_hhmm(t);
+      document.getElementById(R.box).classList.remove('hidden'); document.getElementById(R.d).focus();
+    }
+    function closeResched(type){ const b=document.getElementById(_RS[type].box); if(b) b.classList.add('hidden'); }
+    function confirmResched(type){
+      const l=KEYMAP[drawerKey]; if(!l) return; const R=_RS[type];
+      const date=val(R.d), time=val(R.t);
+      if(!date){ toast('Pick the new date'); return; }
+      if(type==='visit' && !time){ toast('Pick the new time'); return; }
+      if(!API_URL){ toast('ℹ️ Sample mode — not saved to the sheet'); return; }
+      const btn=document.getElementById(R.btn); btn.disabled=true; btn.innerText='Saving…';
+      apiGet({action:'reschedule',leadId:l._key,type:type,date:date,time:time}).then(r=>{
+        if(!r||!r.ok) throw new Error((r&&r.error)||'not saved');
+        if(type==='visit'){
+          l.visitDate=date; l.visitTime=time; l.visitStatus='Rescheduled'; l.arrived=false; l.visitAck=true; LOCAL_ACK[ackKey(l,'visit')]=true;
+          paintVisitStatus('Rescheduled'); setTxt('dVisitWhen','Booked for '+visitWhen(l));
+        } else {
+          l.callbackDate=date; l.callbackTime=time; l.callbackAt=[date,time].filter(Boolean).join(' ');
+          l.callbackStatus='Rescheduled'; l.needsCallback=true; l.callbackAck=true; LOCAL_ACK[ackKey(l,'callback')]=true;
+          paintCallbackStatus('Rescheduled');
+          setTxt('dCbWhen', (l.callbackOwner?'Owner: '+l.callbackOwner+' · ':'')+l.callbackAt);
+        }
+        closeResched(type); toast('✅ Rescheduled to '+date+(time?' '+time:'')+' — saved to sheet');
+        buildNotifications(); applyFilters();
+      }).catch(err=>toast('⚠️ Reschedule not saved — '+(err&&err.message||'check connection')))
+        .finally(()=>{ btn.disabled=false; btn.innerText='Save reschedule'; });
     }
     function saveField(l,col,val,append,label){
       if(!API_URL){ toast('ℹ️ Sample mode — not saved to the sheet'); return; }
